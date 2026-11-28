@@ -200,6 +200,20 @@ the recipe listed `pcre.org/v2` under `build.dependencies` only (now a runtime
 `dependencies` entry), and its `libpsl` was the ICU-linked 0.23.1 where our own
 0.23.3 recipe links libidn2. The check sees `DT_NEEDED`, never `dlopen`.
 
+Since `zpkb` v0.121.0 the gate is on by default whenever `builder` is given
+`--seed-from`; `--require-sonames=false` turns it off explicitly. A seed installs
+exactly what the registry metadata names, so a missing library is fixed in the
+artifact's own `dependencies`, and the next such seed now fails at staging
+instead of exiting 127 in every test environment (pass 1g: `grep` and
+`libpcre2-8.so.0`).
+
+The same staging step also audits every stub it wrote in `/usr/bin`. For each
+one it resolves the exec target inside the rootfs as the guest would, following
+symlinks from the root, and for an ELF target it resolves the `PT_INTERP`
+loader too. A stub whose target or loader is absent fails the run, because the
+shell prints the same `required file not found` for both (pass 1g: `gzip` inside
+`gettext`'s configure). This audit is always on.
+
 A limit, stated plainly: code running as the factory's user, or as root, while a
 build runs is outside what these checks cover. This is not a tamper-proof
 record, and it is not claimed to be.
