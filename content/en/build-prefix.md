@@ -17,7 +17,11 @@ What a recipe author needs to know:
    files it receives land in a stage that is renamed onto the final prefix
    atomically. A recipe that ignores `DESTDIR` (`go build -o {{prefix}}/bin/x`,
    `pip --prefix`) writes the final prefix directly and is accepted as an in-place
-   install.
+   install. A build that installs **nothing at all** is refused (since
+   **v0.129.1**; v0.129.0 lost the guard): with no prior prefix it fails with
+   `stage install: the build installed nothing under <prefix> (does the install step
+   honour DESTDIR?)`. An empty stage over a prefix that already exists is read as an
+   in-place install and the live prefix is left untouched.
 3. **A post-install step sees the installed files through `{{prefix}}`** (since
    **v0.129.0**). While the build runs, the not-yet-existing final prefix is a symlink
    to the stage, so `sed -i {{prefix}}/lib/pkgconfig/*.pc` or `fix-shebangs.ts
