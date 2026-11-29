@@ -207,6 +207,20 @@ artifact's own `dependencies`, and the next such seed now fails at staging
 instead of exiting 127 in every test environment (pass 1g: `grep` and
 `libpcre2-8.so.0`).
 
+Since `zpkb` v0.123.0 the census asks the loader, not the tree. Counting a soname
+as provided because some staged file carries its name was not enough: pass 1h
+logged "every NEEDED soname is provided (53 distinct)" and then `grep` exited 127
+on `libpcre2-8.so.0`, because the library sat in a directory the loader never
+reads. The census now resolves each `DT_NEEDED` the way `ld.so` does: the
+`DT_RUNPATH`/`DT_RPATH` of the file (with `$ORIGIN` expanded), then the directory
+that holds the staged `libc.so.6` (the loader's search path in the test
+environment, for a binary whose `PT_INTERP` is the staged glibc). A library that
+is staged but off that path is **linked** into the `libc.so.6` directory (a
+relative symlink, never replacing a name that is already there) and the number
+of links is logged; one that is staged nowhere still fails `--require-sonames`
+with the count. A closure that cannot be resolved is logged and every staged
+library directory is counted, so the gate errs towards reporting, not hiding.
+
 The same staging step also audits every stub it wrote in `/usr/bin`. For each
 one it resolves the exec target inside the rootfs as the guest would, following
 symlinks from the root, and for an ELF target it resolves the `PT_INTERP`
