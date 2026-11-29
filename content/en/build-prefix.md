@@ -17,9 +17,13 @@ What a recipe author needs to know:
    files it receives land in a stage that is renamed onto the final prefix
    atomically. A recipe that ignores `DESTDIR` (`go build -o {{prefix}}/bin/x`,
    `pip --prefix`) writes the final prefix directly and is accepted as an in-place
-   install; a build that installs nothing at all is refused.
-3. **A post-install step cannot run `{{prefix}}/bin/x` before the rename.** For a
-   DESTDIR-aware install the files are still under the stage when the script ends.
+   install.
+3. **A post-install step sees the installed files through `{{prefix}}`** (since
+   **v0.129.0**). While the build runs, the not-yet-existing final prefix is a symlink
+   to the stage, so `sed -i {{prefix}}/lib/pkgconfig/*.pc` or `fix-shebangs.ts
+   {{prefix}}/bin/x` after `make install` act on the staged files. The link is
+   removed before the atomic rename. A rebuild whose prefix already exists gets no
+   link. `fix-shebangs.ts` exits non-zero on a path that does not exist.
 4. **The `+builddir` refusal remains.** The fix-up step refuses any binary that still
    carries the staging path, because rewriting a binary corrupts it. It now fires only
    when a recipe really baked `DESTDIR` into the build.
