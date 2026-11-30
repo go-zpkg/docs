@@ -177,7 +177,7 @@ jobs:
       # redirecting to it, and removes the misplaced docs/ directory once.
       - name: Publish ${{ needs.build.outputs.version }}
         run: >-
-          go run github.com/go-fleettools/fleettools/cmd/pagespublish@v0.26.0
+          "$(go -C "${{ github.workspace }}/tools/pagespublish" tool -n github.com/go-fleettools/fleettools/cmd/pagespublish)"
           "${{ needs.build.outputs.version }}" site gh-pages
 
       - name: Push gh-pages
@@ -209,6 +209,6 @@ jobs:
         run: |
           umask 077
           printf '%s' "${GH_TOKEN}" > "${RUNNER_TEMP}/pages-token"
-          go run github.com/go-fleettools/fleettools/cmd/pagesbuild@v0.80.0 \
+          "$(go -C "${{ github.workspace }}/tools/pagesbuild" tool -n github.com/go-fleettools/fleettools/cmd/pagesbuild)" \
             --token-file "${RUNNER_TEMP}/pages-token" \
             "${GITHUB_REPOSITORY}" "${{ steps.push.outputs.sha }}"
