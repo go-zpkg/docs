@@ -156,6 +156,12 @@ jobs:
             git clean -fdxq
           fi
 
+      # The gh-pages checkout above holds the gh-pages tree, which has no
+      # tools/: the side modules the steps below read live in this one.
+      - uses: actions/checkout@v7
+        with:
+          path: src
+
       - uses: actions/download-artifact@v8
         with:
           name: site
@@ -177,7 +183,7 @@ jobs:
       # redirecting to it, and removes the misplaced docs/ directory once.
       - name: Publish ${{ needs.build.outputs.version }}
         run: >-
-          "$(go -C "${{ github.workspace }}/tools/pagespublish" tool -n github.com/go-fleettools/fleettools/cmd/pagespublish)"
+          "$(go -C "${{ github.workspace }}/src/tools/pagespublish" tool -n github.com/go-fleettools/fleettools/cmd/pagespublish)"
           "${{ needs.build.outputs.version }}" site gh-pages
 
       - name: Push gh-pages
@@ -209,6 +215,6 @@ jobs:
         run: |
           umask 077
           printf '%s' "${GH_TOKEN}" > "${RUNNER_TEMP}/pages-token"
-          "$(go -C "${{ github.workspace }}/tools/pagesbuild" tool -n github.com/go-fleettools/fleettools/cmd/pagesbuild)" \
+          "$(go -C "${{ github.workspace }}/src/tools/pagesbuild" tool -n github.com/go-fleettools/fleettools/cmd/pagesbuild)" \
             --token-file "${RUNNER_TEMP}/pages-token" \
             "${GITHUB_REPOSITORY}" "${{ steps.push.outputs.sha }}"
