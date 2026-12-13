@@ -915,6 +915,31 @@ an optimisation and never an authority.
 This closes the loop end to end: the factory signs and attests at publish time, and
 the consumer refuses to run anything it cannot verify.
 
+## What unpacking an archive refuses {#what-extract-refuses}
+
+A signature says who published the bytes, not that unpacking them is safe, and
+a source tarball from an upstream host is input nobody here produced. `Extract`,
+the one tar extractor of [`go-zpkg/artifact`](https://github.com/go-zpkg/artifact),
+bounds what it writes. Since v0.109.5 an archive is refused when it:
+
+| exceeds | ceiling | refusal |
+| --- | --- | --- |
+| the bytes of its entry bodies, written or skipped | 64 GiB (`MaxExtractBytes`) | `ErrExtractTooLarge` |
+| the entries it creates, parent directories included | 4 Mi (`MaxExtractEntries`) | `ErrExtractTooManyEntries` |
+| the length of an entry name or hard-link target | 4096 bytes (`MaxExtractNameBytes`) | `ErrExtractNameTooLong` |
+
+The reason is that `archive/tar` bounds nothing: a header declares any size,
+and a compressed stream of zeros makes a terabyte entry cost a few KiB on the
+wire. The budget is charged before the entry writes a byte. `ExtractWithLimits`
+lets a caller lower the byte and entry ceilings, never raise them. A refusal
+leaves what was already written; the installer removes its staging tree, even
+when an extracted directory had been given a mode that forbids removing it.
+
+One thing is **not** bounded: the GNU long-name and PAX header chain that
+`archive/tar` consumes inside a single `Next` call is invisible to `Extract`,
+so a caller handing it an untrusted stream must still bound the reader itself
+([go-zpkg/artifact#287](https://github.com/go-zpkg/artifact/issues/287), open).
+
 ## Known vulnerabilities, asked at the version we publish {#known-vulnerabilities-asked-at-the-version-we-publish}
 
 Signing says *these are the bytes we built*. It says nothing about whether those
