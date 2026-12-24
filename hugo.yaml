@@ -82,4 +82,4 @@ params:
     displayPoweredBy: false
   editURL:
     enable: true
-    base: "https://github.com/go-zpkg/docs/edit/main/content/en"
+    base: "https://github.com/go-zpkg/docs/edit/main/content"
