@@ -140,7 +140,9 @@ nothing is promoted that cannot be vouched for.
 
 The first build of our own toolchain needs something that runs. Since `zpkb`
 v0.107.0 a **seed pass** uses another registry's signed artifacts (go-pkgx's) as
-the build environment of one pass, and records that it did:
+the build environment of one pass, and records that it did. A toolchain built
+from a hex0 seed is meant to replace that registry; see
+[The seed]({{< relref "seed.md" >}}).
 
 ```sh
 zpkx --seed-from oci://ghcr.io/go-pkgx/packages --seed-ledger seed.jsonl -- \

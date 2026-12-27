@@ -7,8 +7,8 @@ a package manager in pure, `CGO_ENABLED=0` Go. Built with Hugo and the
 
 
 Covers running packages on `FROM scratch`, the signed & attested package
-registry (`ghcr.io/go-pkgx/packages`), the supply-chain model, build isolation,
-and Windows packages.
+registry (`ghcr.io/go-pkgx/packages`), the supply-chain model, the bootstrap
+seed, build isolation, and Windows packages.
 
 ## Local preview
 
