@@ -35,7 +35,7 @@ digest with its signature verified, and compiles without network access.
 | `seed1` | gcc rebuilt natively, with perl, Python and the other build tools |
 | `seed2`, `seed3` | the same toolchain and userland, each rebuilt inside the stage before |
 | `cross-aarch64`, `stage2-aarch64` | the two cross stages again, for aarch64, from the x86_64 fixed point |
-| `seed1-aarch64` | the aarch64 tree rebuilt natively on an arm runner |
+| `seed1-aarch64` | gcc rebuilt natively on an arm runner, with perl, Python and the other build tools; glibc, binutils and the base userland stay cross-built |
 
 aarch64 is cross-built because live-bootstrap supports x86 only. Its trust
 therefore rests on the x86_64 chain.
@@ -50,8 +50,9 @@ the toolchain with itself changes nothing.
 was rebuilt by a separate job that holds no signing key, and every entry and the
 layer matched the published image.
 
-All the images are tags of `ghcr.io/go-zpkg/seed0`, prefixed with
-`lb-390b0f2633f1fbcf0da8120fae580df6ab81e178`:
+The images are tags of `ghcr.io/go-zpkg/seed0`, prefixed with
+`lb-390b0f2633f1fbcf0da8120fae580df6ab81e178`. These are the stages after the
+live-bootstrap passes:
 
 | tag suffix | image digest |
 | --- | --- |
@@ -65,10 +66,14 @@ All the images are tags of `ghcr.io/go-zpkg/seed0`, prefixed with
 
 ## What these checks do not prove {#what-these-checks-do-not-prove}
 
-- The builds run in a sandbox on the runner's own Linux kernel. That kernel and
-  `bubblewrap` are trusted, not built from the seed.
+- The machine around the build is trusted, not built from the seed: the runner
+  image and its Linux kernel, `bubblewrap`, the Python that starts
+  live-bootstrap, and `seedtool`, our Go program that fetches, verifies and
+  publishes the trees, compiled with a prebuilt Go.
 - Of the three live-bootstrap passes, only `pass1` has been rebuilt on a second
   machine and compared. `pass2` and `pass3` have not.
+- aarch64 has no fixed point yet: its toolchain has not been rebuilt with itself.
+  What was checked is that repeating the same build gives the same bytes.
 - The aarch64 rebuilds ran on the same kind of hosted runner as the builds. They
   do not rule out something that every such runner shares.
 - The provenance is self-attested: it is signed with the project's key, and no
